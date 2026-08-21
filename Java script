@@ -1,0 +1,312 @@
+// ===============================
+// JOGO: MISSÃO EQUILÍBRIO DO pH
+// Biologia + Química + Matemática
+// ===============================
+
+const questoes = [
+
+    {
+        pergunta: "Uma água apresenta pH 3. Como ela pode ser classificada?",
+        alternativas: [
+            "Ácida",
+            "Neutra",
+            "Básica",
+            "Sem classificação"
+        ],
+        correta: 0,
+        explicacao: "Valores de pH menores que 7 indicam soluções ácidas."
+    },
+
+    {
+        pergunta: "Uma amostra de água apresenta pH 7. Qual é sua classificação?",
+        alternativas: [
+            "Muito ácida",
+            "Ácida",
+            "Neutra",
+            "Básica"
+        ],
+        correta: 2,
+        explicacao: "O pH 7 é considerado neutro."
+    },
+
+    {
+        pergunta: "Uma água possui pH 10. O que isso indica?",
+        alternativas: [
+            "A água é ácida.",
+            "A água é neutra.",
+            "A água é básica.",
+            "A água não possui íons."
+        ],
+        correta: 2,
+        explicacao: "Valores de pH acima de 7 indicam características básicas ou alcalinas."
+    },
+
+    {
+        pergunta: "Um lago apresenta pH 5 e outro apresenta pH 8. Qual possui maior acidez?",
+        alternativas: [
+            "O lago com pH 5.",
+            "O lago com pH 8.",
+            "Os dois possuem a mesma acidez.",
+            "Não é possível comparar."
+        ],
+        correta: 0,
+        explicacao: "Quanto menor o valor do pH, maior é a acidez."
+    },
+
+    {
+        pergunta: "Um peixe necessita de água com pH entre 6 e 8. Qual amostra está dentro dessa faixa?",
+        alternativas: [
+            "pH 3",
+            "pH 5",
+            "pH 7",
+            "pH 11"
+        ],
+        correta: 2,
+        explicacao: "O pH 7 está dentro da faixa adequada de 6 a 8."
+    },
+
+    {
+        pergunta: "Uma água passou de pH 6 para pH 4. Em quantas unidades o pH diminuiu?",
+        alternativas: [
+            "1 unidade",
+            "2 unidades",
+            "4 unidades",
+            "10 unidades"
+        ],
+        correta: 1,
+        explicacao: "6 − 4 = 2. Portanto, houve uma diminuição de 2 unidades."
+    },
+
+    {
+        pergunta: "Em uma análise foram encontrados os valores: 5, 6, 7, 8 e 9. Qual é a média?",
+        alternativas: [
+            "6",
+            "7",
+            "8",
+            "9"
+        ],
+        correta: 1,
+        explicacao: "5 + 6 + 7 + 8 + 9 = 35. Depois, 35 ÷ 5 = 7."
+    },
+
+    {
+        pergunta: "Por que o controle do pH é importante para os organismos aquáticos?",
+        alternativas: [
+            "Porque o pH pode influenciar as condições de vida dos organismos.",
+            "Porque todos os organismos aquáticos precisam de pH 14.",
+            "Porque o pH determina automaticamente a quantidade de peixes.",
+            "Porque o pH elimina todos os microrganismos."
+        ],
+        correta: 0,
+        explicacao: "Alterações no pH podem modificar as condições químicas da água e afetar os organismos."
+    }
+
+];
+
+
+// ===============================
+// VARIÁVEIS DO JOGO
+// ===============================
+
+let questaoAtual = 0;
+let pontos = 0;
+let respondeu = false;
+
+
+// ===============================
+// CARREGAR QUESTÃO
+// ===============================
+
+function carregarQuestao() {
+
+    respondeu = false;
+
+    const questao = questoes[questaoAtual];
+
+    document.getElementById("numero").textContent =
+        questaoAtual + 1;
+
+    document.getElementById("pergunta").textContent =
+        questao.pergunta;
+
+    const areaAlternativas =
+        document.getElementById("alternativas");
+
+    areaAlternativas.innerHTML = "";
+
+
+    questao.alternativas.forEach(function(alternativa, indice) {
+
+        const botao = document.createElement("button");
+
+        botao.textContent = alternativa;
+
+        botao.onclick = function() {
+            verificarResposta(indice);
+        };
+
+        areaAlternativas.appendChild(botao);
+
+    });
+
+
+    document.getElementById("mensagem").style.display = "none";
+
+    document.getElementById("proxima").style.display = "none";
+
+
+    // Atualiza a barra de progresso
+
+    const progresso =
+        (questaoAtual / questoes.length) * 100;
+
+    document.getElementById("barra").style.width =
+        progresso + "%";
+}
+
+
+// ===============================
+// VERIFICAR RESPOSTA
+// ===============================
+
+function verificarResposta(indice) {
+
+    if (respondeu) {
+        return;
+    }
+
+    respondeu = true;
+
+    const questao = questoes[questaoAtual];
+
+    const mensagem =
+        document.getElementById("mensagem");
+
+
+    mensagem.style.display = "block";
+
+
+    if (indice === questao.correta) {
+
+        pontos += 10;
+
+        document.getElementById("pontos").textContent =
+            pontos;
+
+        mensagem.className = "correta";
+
+        mensagem.innerHTML =
+            "✅ Resposta correta! +10 pontos" +
+            "<div class='explicacao'>" +
+            questao.explicacao +
+            "</div>";
+
+    } else {
+
+        mensagem.className = "errada";
+
+        mensagem.innerHTML =
+            "❌ Resposta incorreta." +
+            "<div class='explicacao'>" +
+            questao.explicacao +
+            "</div>";
+    }
+
+
+    document.getElementById("proxima").style.display =
+        "inline-block";
+}
+
+
+// ===============================
+// PRÓXIMA QUESTÃO
+// ===============================
+
+function proximaQuestao() {
+
+    questaoAtual++;
+
+    if (questaoAtual < questoes.length) {
+
+        carregarQuestao();
+
+    } else {
+
+        finalizarJogo();
+
+    }
+}
+
+
+// ===============================
+// FINALIZAR JOGO
+// ===============================
+
+function finalizarJogo() {
+
+    document.querySelector(".painel").style.display =
+        "none";
+
+    document.getElementById("resultado").style.display =
+        "block";
+
+
+    document.getElementById("pontuacaoFinal").textContent =
+        pontos;
+
+
+    let classificacao;
+
+
+    if (pontos >= 70) {
+
+        classificacao =
+            "🌟 Excelente! Você demonstrou ótimo domínio sobre pH, Biologia, Química e Matemática.";
+
+    } else if (pontos >= 50) {
+
+        classificacao =
+            "👏 Muito bem! Você possui bons conhecimentos. Continue estudando.";
+
+    } else {
+
+        classificacao =
+            "📚 Continue estudando! Revise a escala de pH e tente novamente.";
+    }
+
+
+    document.getElementById("classificacao").textContent =
+        classificacao;
+}
+
+
+// ===============================
+// REINICIAR JOGO
+// ===============================
+
+function reiniciar() {
+
+    questaoAtual = 0;
+
+    pontos = 0;
+
+    document.getElementById("pontos").textContent =
+        "0";
+
+
+    document.querySelector(".painel").style.display =
+        "block";
+
+    document.getElementById("resultado").style.display =
+        "none";
+
+
+    carregarQuestao();
+}
+
+
+// ===============================
+// INICIAR JOGO
+// ===============================
+
+carregarQuestao();

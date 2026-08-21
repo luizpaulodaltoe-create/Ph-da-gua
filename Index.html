@@ -1,0 +1,533 @@
+Meu Jogo sobre o Ph da água
+Neste jogo vou compartilhar conchecimentos sobre o Ph da água
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Missão: Equilíbrio do pH da Água</title>
+
+<style>
+    * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+    }
+
+    body {
+        font-family: Arial, sans-serif;
+        background: linear-gradient(135deg, #dff6ff, #e9ffe8);
+        min-height: 100vh;
+        color: #17324d;
+    }
+
+    header {
+        background: #087f8c;
+        color: white;
+        text-align: center;
+        padding: 25px;
+    }
+
+    header h1 {
+        font-size: 32px;
+        margin-bottom: 8px;
+    }
+
+    header p {
+        font-size: 17px;
+    }
+
+    .container {
+        width: 90%;
+        max-width: 950px;
+        margin: 25px auto;
+    }
+
+    .painel {
+        background: white;
+        border-radius: 18px;
+        padding: 25px;
+        box-shadow: 0 5px 20px rgba(0,0,0,0.12);
+        margin-bottom: 20px;
+    }
+
+    .status {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 10px;
+        margin-bottom: 20px;
+    }
+
+    .status div {
+        background: #e8f7f8;
+        padding: 12px 18px;
+        border-radius: 12px;
+        font-weight: bold;
+    }
+
+    .area-ph {
+        text-align: center;
+        margin: 25px 0;
+    }
+
+    .escala {
+        display: flex;
+        height: 55px;
+        border-radius: 10px;
+        overflow: hidden;
+        margin: 20px 0;
+    }
+
+    .escala div {
+        flex: 1;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+    }
+
+    .acido {
+        background: #e85d75;
+    }
+
+    .neutro {
+        background: #70a77a;
+    }
+
+    .basico {
+        background: #4c8fd8;
+    }
+
+    input[type="number"] {
+        width: 160px;
+        padding: 12px;
+        font-size: 20px;
+        border: 2px solid #087f8c;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    button {
+        border: none;
+        background: #087f8c;
+        color: white;
+        padding: 13px 22px;
+        border-radius: 10px;
+        font-size: 16px;
+        cursor: pointer;
+        margin: 8px;
+    }
+
+    button:hover {
+        background: #065f69;
+    }
+
+    .alternativas {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 20px;
+    }
+
+    .alternativas button {
+        background: #f0f7f8;
+        color: #17324d;
+        border: 2px solid #b8dfe3;
+        margin: 0;
+    }
+
+    .alternativas button:hover {
+        background: #d8f1f3;
+    }
+
+    #mensagem {
+        margin-top: 20px;
+        padding: 15px;
+        border-radius: 10px;
+        font-weight: bold;
+        display: none;
+    }
+
+    .correta {
+        background: #d9f5df;
+        color: #17652b;
+    }
+
+    .errada {
+        background: #ffe0e0;
+        color: #8a2020;
+    }
+
+    .explicacao {
+        margin-top: 10px;
+        font-weight: normal;
+    }
+
+    .progresso {
+        height: 15px;
+        background: #ddd;
+        border-radius: 10px;
+        overflow: hidden;
+        margin-top: 15px;
+    }
+
+    #barra {
+        height: 100%;
+        width: 0%;
+        background: #087f8c;
+        transition: width 0.4s;
+    }
+
+    .resultado {
+        text-align: center;
+        display: none;
+    }
+
+    .resultado h2 {
+        font-size: 30px;
+        margin-bottom: 15px;
+    }
+
+    @media(max-width: 650px) {
+        .alternativas {
+            grid-template-columns: 1fr;
+        }
+
+        header h1 {
+            font-size: 25px;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>💧 Missão: Equilíbrio do pH da Água</h1>
+    <p>Biologia + Química + Matemática</p>
+</header>
+
+<div class="container">
+
+    <div class="painel">
+
+        <div class="status">
+            <div>🏆 Pontos: <span id="pontos">0</span></div>
+            <div>🎯 Questão: <span id="numero">1</span>/8</div>
+        </div>
+
+        <div class="progresso">
+            <div id="barra"></div>
+        </div>
+
+        <div class="area-ph">
+
+            <h2>🧪 Escala de pH</h2>
+
+            <div class="escala">
+                <div class="acido">0–6<br>ÁCIDO</div>
+                <div class="neutro">7<br>NEUTRO</div>
+                <div class="basico">8–14<br>BÁSICO</div>
+            </div>
+
+        </div>
+
+        <h2 id="pergunta"></h2>
+
+        <div id="alternativas" class="alternativas"></div>
+
+        <div id="mensagem"></div>
+
+        <div style="text-align:center;">
+            <button id="proxima" onclick="proximaQuestao()" style="display:none;">
+                Próxima questão →
+            </button>
+        </div>
+
+    </div>
+
+    <div class="painel resultado" id="resultado">
+
+        <h2>🎉 Missão concluída!</h2>
+
+        <p>
+            Você terminou a missão sobre o pH da água.
+        </p>
+
+        <br>
+
+        <h3>Pontuação final:</h3>
+
+        <h1>
+            <span id="pontuacaoFinal">0</span> pontos
+        </h1>
+
+        <br>
+
+        <p id="classificacao"></p>
+
+        <button onclick="reiniciar()">
+            🔄 Jogar novamente
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+const questoes = [
+
+    {
+        pergunta: "Uma água apresenta pH 3. Como ela pode ser classificada?",
+        alternativas: [
+            "Ácida",
+            "Neutra",
+            "Básica",
+            "Sem classificação"
+        ],
+        correta: 0,
+        explicacao: "Valores de pH menores que 7 indicam soluções ácidas."
+    },
+
+    {
+        pergunta: "Uma amostra de água apresenta pH 7. Qual é sua classificação?",
+        alternativas: [
+            "Muito ácida",
+            "Ácida",
+            "Neutra",
+            "Básica"
+        ],
+        correta: 2,
+        explicacao: "O pH 7 é considerado neutro em condições convencionais."
+    },
+
+    {
+        pergunta: "Uma água possui pH 10. O que isso indica?",
+        alternativas: [
+            "A água é ácida.",
+            "A água é neutra.",
+            "A água é básica.",
+            "A água não possui íons."
+        ],
+        correta: 2,
+        explicacao: "Valores acima de 7 indicam características básicas ou alcalinas."
+    },
+
+    {
+        pergunta: "Um lago apresenta pH 5 e outro apresenta pH 8. Qual possui maior acidez?",
+        alternativas: [
+            "O lago com pH 5.",
+            "O lago com pH 8.",
+            "Os dois possuem a mesma acidez.",
+            "Não é possível comparar."
+        ],
+        correta: 0,
+        explicacao: "Quanto menor o valor do pH, maior é a acidez."
+    },
+
+    {
+        pergunta: "Um peixe de determinada espécie necessita de água com pH entre 6 e 8. Qual amostra está dentro dessa faixa?",
+        alternativas: [
+            "pH 3",
+            "pH 5",
+            "pH 7",
+            "pH 11"
+        ],
+        correta: 2,
+        explicacao: "O pH 7 está dentro da faixa adequada de 6 a 8."
+    },
+
+    {
+        pergunta: "Uma água passou de pH 6 para pH 4. Matematicamente, o valor do pH diminuiu em quantas unidades?",
+        alternativas: [
+            "1 unidade",
+            "2 unidades",
+            "4 unidades",
+            "10 unidades"
+        ],
+        correta: 1,
+        explicacao: "A diferença é calculada por 6 − 4 = 2 unidades de pH."
+    },
+
+    {
+        pergunta: "Em uma análise ambiental foram encontrados os valores: 5, 6, 7, 8 e 9. Qual é a média desses valores?",
+        alternativas: [
+            "6",
+            "7",
+            "8",
+            "9"
+        ],
+        correta: 1,
+        explicacao: "Somando os valores: 5 + 6 + 7 + 8 + 9 = 35. Depois: 35 ÷ 5 = 7."
+    },
+
+    {
+        pergunta: "Por que o controle do pH é importante para os organismos aquáticos?",
+        alternativas: [
+            "Porque o pH pode influenciar as condições de vida dos organismos.",
+            "Porque todos os organismos aquáticos precisam de pH 14.",
+            "Porque o pH determina a quantidade de peixes automaticamente.",
+            "Porque o pH elimina todos os microrganismos."
+        ],
+        correta: 0,
+        explicacao: "Alterações no pH podem modificar as condições químicas da água e afetar os organismos que vivem nesse ambiente."
+    }
+
+];
+
+let atual = 0;
+let pontos = 0;
+let respondeu = false;
+
+function carregarQuestao() {
+
+    respondeu = false;
+
+    const q = questoes[atual];
+
+    document.getElementById("numero").textContent = atual + 1;
+
+    document.getElementById("pergunta").textContent = q.pergunta;
+
+    const alternativas = document.getElementById("alternativas");
+
+    alternativas.innerHTML = "";
+
+    q.alternativas.forEach((alternativa, index) => {
+
+        const botao = document.createElement("button");
+
+        botao.textContent = alternativa;
+
+        botao.onclick = () => verificarResposta(index);
+
+        alternativas.appendChild(botao);
+
+    });
+
+    document.getElementById("mensagem").style.display = "none";
+
+    document.getElementById("proxima").style.display = "none";
+
+    const progresso = ((atual) / questoes.length) * 100;
+
+    document.getElementById("barra").style.width = progresso + "%";
+}
+
+
+function verificarResposta(indice) {
+
+    if (respondeu) return;
+
+    respondeu = true;
+
+    const q = questoes[atual];
+
+    const mensagem = document.getElementById("mensagem");
+
+    mensagem.style.display = "block";
+
+    if (indice === q.correta) {
+
+        pontos += 10;
+
+        document.getElementById("pontos").textContent = pontos;
+
+        mensagem.className = "correta";
+
+        mensagem.innerHTML =
+            "✅ Resposta correta! +10 pontos" +
+            "<div class='explicacao'>" +
+            q.explicacao +
+            "</div>";
+
+    } else {
+
+        mensagem.className = "errada";
+
+        mensagem.innerHTML =
+            "❌ Resposta incorreta." +
+            "<div class='explicacao'>" +
+            q.explicacao +
+            "</div>";
+
+    }
+
+    document.getElementById("proxima").style.display = "inline-block";
+}
+
+
+function proximaQuestao() {
+
+    atual++;
+
+    if (atual < questoes.length) {
+
+        carregarQuestao();
+
+    } else {
+
+        finalizarJogo();
+
+    }
+
+}
+
+
+function finalizarJogo() {
+
+    document.querySelector(".painel").style.display = "none";
+
+    document.getElementById("resultado").style.display = "block";
+
+    document.getElementById("pontuacaoFinal").textContent = pontos;
+
+    let texto = "";
+
+    if (pontos >= 70) {
+
+        texto = "🌟 Excelente! Você demonstrou ótimo domínio sobre pH, química, biologia e matemática.";
+
+    } else if (pontos >= 50) {
+
+        texto = "👏 Muito bem! Você possui bons conhecimentos, mas ainda pode aprofundar alguns conceitos.";
+
+    } else {
+
+        texto = "📚 Continue estudando! Revise a escala de pH e tente novamente.";
+
+    }
+
+    document.getElementById("classificacao").textContent = texto;
+
+}
+
+
+function reiniciar() {
+
+    atual = 0;
+
+    pontos = 0;
+
+    document.getElementById("pontos").textContent = 0;
+
+    document.querySelector(".painel").style.display = "block";
+
+    document.getElementById("resultado").style.display = "none";
+
+    carregarQuestao();
+
+}
+
+
+carregarQuestao();
+
+</script>
+
+</body>
+</html>
